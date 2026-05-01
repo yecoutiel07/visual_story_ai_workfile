@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מרעיון לסרטון | Visual Story AI Model | Work File</title>
+<style>
+:root{
+  --bg:#eef3f8; --panel:#ffffff; --ink:#1f2937; --muted:#64748b;
+  --blue:#2563eb; --blue2:#dbeafe; --blueDark:#1e3a8a; --line:#cbd5e1; --soft:#f8fafc;
+  --green:#16a34a; --orange:#f59e0b; --red:#dc2626;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,"Noto Sans Hebrew",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+header{
+  background:linear-gradient(135deg,#1e3a8a,#0f172a);
+  color:white;
+  padding:28px 30px;
+  border-bottom:4px solid var(--blue);
+}
+header .inner{max-width:1280px;margin:auto}
+header h1{margin:0;font-size:30px;letter-spacing:.2px}
+header p{margin:8px 0 0;color:#cbd5e1}
+.identity{
+  background:#dbeafe;border-bottom:1px solid #93c5fd;padding:10px;text-align:center;
+  font-size:13px;color:#1e3a8a;font-weight:bold
+}
+.layout{max-width:1280px;margin:auto;padding:16px;display:grid;grid-template-columns:290px 1fr;gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 4px 18px rgba(15,23,42,.08);overflow:hidden}
+.side{padding:14px}
+.main{padding:18px}
+.step{display:none}.step.active{display:block}
+h2{
+  color:var(--blueDark);
+  border-right:5px solid var(--blue);
+  padding-right:10px;
+  margin:0 0 14px;
+}
+h3{margin-top:0;color:#334155}
+.stepBtn{width:100%;text-align:right;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px;margin:6px 0;cursor:pointer}
+.stepBtn.active{background:var(--blue2);border-color:var(--blue);font-weight:bold}
+.stepBtn.done::before{content:"✓ ";color:var(--green);font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+label{font-weight:bold;display:block;margin-bottom:6px}
+select,textarea,input{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px;font-family:inherit;background:#fff}
+textarea{min-height:120px;resize:vertical}
+.help{font-size:13px;color:var(--muted);line-height:1.45;margin-top:5px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+button{border:0;border-radius:11px;padding:9px 14px;font-weight:bold;cursor:pointer;background:#e2e8f0;color:#111827}
+button.primary{background:linear-gradient(135deg,#2563eb,#1e40af);color:white;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+button.good{background:linear-gradient(135deg,#16a34a,#15803d);color:white}
+button.warn{background:linear-gradient(135deg,#f59e0b,#d97706);color:white}
+button.bad{background:var(--red);color:white}
+.output{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:12px;min-height:80px;white-space:pre-wrap}
+.progress{height:13px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin:10px 0}.progress>div{height:100%;width:0;background:linear-gradient(90deg,#22c55e,#2563eb)}
+.promptCard{border:1px solid var(--line);border-radius:14px;background:#fff;padding:12px;margin:10px 0}
+.promptCard h4{margin:0 0 8px;color:#1e3a8a}
+.promptText{direction:ltr;text-align:left;white-space:pre-wrap;background:#f8fafc;border-radius:10px;padding:10px;border:1px solid var(--line)}
+.storyboardGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.imgCard{border:1px solid var(--line);border-radius:14px;background:#fff;padding:14px}
+.imgPreview{height:300px;border:1px dashed #94a3b8;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#f8fafc;color:#64748b;text-align:center}
+.imgPreview img{width:100%;height:100%;object-fit:cover}
+.notice{border-radius:12px;padding:12px;margin:10px 0;background:#ecfeff;border:1px solid #67e8f9}
+.warning{background:#fff7ed;border-color:#fdba74}
+.error{background:#fef2f2;border-color:#fca5a5}
+.summaryBox{min-height:360px}
+.choiceSummary{background:#eef6ff;border:1px solid #bfdbfe;border-radius:12px;padding:10px;margin-top:10px}
+footer{
+  margin-top:40px;padding:20px;border-top:2px solid #cbd5e1;text-align:center;
+  font-size:13px;color:#475569;line-height:1.7;background:#f8fafc
+}
+@media(max-width:1000px){.layout{grid-template-columns:1fr}.grid,.storyboardGrid{grid-template-columns:1fr}}
+</style>
+</head>
+
+<body>
+<header>
+<div class="inner">
+<h1>מרעיון לסרטון | Visual Story AI Model</h1>
+<p>מודל חינוכי לפיתוח סיפור חזותי מבוסס בינה מלאכותית</p>
+<p>השתלמות מורים ליישומי גרפיקה במגמת תקשוב</p>
+<p style="font-size:13px;color:#e2e8f0">פותח ע״י: <strong>יקותיאל (קותי) בלוך</strong> | תשפ״ו</p>
+</div>
+</header>
+
+<div class="identity">
+מודל תהליכי: רעיון → סיפור → סטוריבורד → פרומפטים → תמונות → חלק ב׳: וידאו במערך נפרד
+</div>
+
+<div class="layout">
+<aside class="card">
+<div class="side">
+<h3>ניווט שלבים</h3>
+<div id="nav"></div>
+<div class="progress"><div id="bar"></div></div>
+<div id="progressText" class="help"></div>
+<button onclick="saveLocal()">שמור עבודה</button>
+<button onclick="loadLocal()">טען שמירה</button>
+<button class="bad" onclick="resetAll()">נקה הכל</button>
+</div>
+</aside>
+
+<main class="card">
+<div class="main">
+
+<section id="step1" class="step active">
+<h2>שלב 1 — בחירות בסיס לסיפור</h2>
+<p class="help">המורה או התלמיד בוחר מרכיבים פשוטים. המערכת מרכיבה מהם פנייה מסודרת לצ׳אט לקבלת 3 סיפורים.</p>
+
+<div class="grid">
+<div class="field"><label>ז׳אנר</label><select id="genre">
+<option value="">בחר</option><option>דרמה רגשית</option><option>מתח חינוכי</option><option>הרפתקה</option><option>מדע בדיוני רך</option><option>פנטזיה עדינה</option><option>קומדיה חברתית</option><option>סיפור השראה</option><option>תעלומה קצרה</option><option>מסע גילוי אישי</option><option>סיפור אזהרה דיגיטלי</option>
+</select></div>
+
+<div class="field"><label>קהל יעד</label><select id="audience">
+<option value="">בחר</option><option>כיתות ז׳-ח׳</option><option>כיתות ט׳-י׳</option><option>כיתות י״א-י״ב</option><option>מורים בהשתלמות</option><option>קהל משפחתי רחב</option>
+</select></div>
+
+<div class="field"><label>מקום התרחשות</label><select id="location">
+<option value="">בחר</option><option>בית ספר</option><option>כיתה ריקה אחרי הלימודים</option><option>ספרייה</option><option>עיר עתידנית</option><option>רחוב עירוני בלילה</option><option>יער ערפילי</option><option>מדבר</option><option>תחנת רכבת</option><option>חדר מחשבים</option><option>מרחב דיגיטלי מופשט</option><option>מוזיאון</option><option>בית ישן</option><option>מעבדת מדיה</option><option>מרכז קהילתי</option><option>חוף ים בשעת ערב</option>
+</select></div>
+
+<div class="field"><label>דמות מרכזית</label><select id="character">
+<option value="">בחר</option><option>תלמיד/ה סקרן/ית</option><option>מורה מתחיל/ה</option><option>יוצר/ת גרפי/ת צעיר/ה</option><option>חוקר/ת מידע צעיר/ה</option><option>נער/ה שמגלה פרט חריג</option><option>דמות רובוטית ידידותית</option><option>קבוצת תלמידים קטנה</option><option>שומר לילה במוסד ישן</option><option>צלם/ת צעיר/ה</option><option>עורך/ת וידאו מתחיל/ה</option>
+</select></div>
+
+<div class="field"><label>קונפליקט</label><select id="conflict">
+<option value="">בחר</option><option>אמת מול שקר</option><option>שמועה שמתפשטת מהר</option><option>תמונה שנראית אמיתית אך מטעה</option><option>בחירה מוסרית פשוטה</option><option>פחד מכישלון</option><option>מידע חסר שצריך להשלים</option><option>גילוי סוד במקום מוכר</option><option>עימות בין אדם לטכנולוגיה</option><option>החלטה אם לפרסם מידע לא בדוק</option><option>פער בין מה שרואים למה שבאמת קרה</option>
+</select></div>
+
+<div class="field"><label>מסר מרכזי</label><select id="message">
+<option value="">בחר</option><option>חשיבה ביקורתית</option><option>אחריות דיגיטלית</option><option>כוחו של שיתוף פעולה</option><option>אומץ לשאול שאלות</option><option>לא כל מה שנראה אמיתי הוא אמיתי</option><option>יצירתיות פותרת בעיות</option><option>ידע נבנה בשלבים</option><option>בחירה אחראית לפני פרסום</option>
+</select></div>
+</div>
+
+<div id="choiceSummary" class="choiceSummary">סיכום הבחירות יופיע כאן.</div>
+
+<div class="actions">
+<button class="primary" onclick="buildIdeasPrompt()">צור פנייה לצ׳אט ל־3 סיפורים</button>
+<button onclick="copyField('ideasPrompt')">העתק לצ׳אט</button>
+</div>
+<textarea id="ideasPrompt" placeholder="כאן תופיע פנייה מוכנה לצ׳אט..."></textarea>
+</section>
+
+<section id="step2" class="step">
+<h2>שלב 2 — הדבקת 3 סיפורים ובחירת סיפור מועדף</h2>
+<div class="field"><label>הדבק כאן את שלושת הסיפורים שקיבלת מהצ׳אט</label><textarea id="threeStories"></textarea></div>
+
+<div class="grid">
+<div class="field"><label>איזה סיפור נבחר?</label><select id="chosenIndex"><option value="">בחר</option><option>סיפור 1</option><option>סיפור 2</option><option>סיפור 3</option></select></div>
+<div class="field"><label>למה בחרת בו?</label><select id="reason">
+<option value="">בחר</option>
+<option>הסיפור הכי ברור להבנה</option>
+<option>הסיפור הכי רגשי</option>
+<option>הסיפור הכי חזותי ומתאים לתמונות</option>
+<option>הסיפור הכי מתאים לגיל התלמידים</option>
+<option>הסיפור הכי מתאים למסר החינוכי</option>
+<option>יש בו קונפליקט ברור</option>
+<option>קל יחסית להפיק ממנו תמונות</option>
+<option>יש לו התחלה, אמצע וסוף ברורים</option>
+<option>הוא מקורי ומעורר סקרנות</option>
+<option>הוא מתאים לסרטון קצר של 60–90 שניות</option>
+</select></div>
+</div>
+
+<div class="field"><label>הדבק כאן את הסיפור הנבחר בלבד</label><textarea id="chosenStory"></textarea></div>
+<div class="field"><label>הערת בחירה חופשית, אופציונלי</label><textarea id="reasonFree"></textarea></div>
+</section>
+
+<section id="step3" class="step">
+<h2>שלב 3 — יצירת סטוריבורד 6–8 סצנות</h2>
+<div class="actions">
+<button class="primary" onclick="buildStoryboardPrompt()">צור פנייה לצ׳אט לסטוריבורד</button>
+<button onclick="copyField('storyboardPrompt')">העתק לצ׳אט</button>
+</div>
+<textarea id="storyboardPrompt"></textarea>
+
+<div class="field"><label>הדבק כאן את הסטוריבורד שקיבלת</label><textarea id="storyboard"></textarea></div>
+
+<div class="actions">
+<button class="warn" onclick="buildStoryboardImprovePrompt()">צור בקשה לשיפור הסטוריבורד</button>
+<button onclick="copyField('storyboardImprovePrompt')">העתק בקשת שיפור</button>
+</div>
+<textarea id="storyboardImprovePrompt" placeholder="כאן תופיע בקשת שיפור אם צריך..."></textarea>
+</section>
+
+<section id="step4" class="step">
+<h2>שלב 4 — בדיקת רצף פשוטה ותיקון אם חסר</h2>
+<p class="help">אם אין התחלה, התפתחות או סיום — לא ממשיכים לפרומפטים. קודם יוצרים בקשת תיקון לצ׳אט.</p>
+
+<div class="grid">
+<div class="field"><label>האם יש פתיחה ברורה?</label><select id="checkStart"><option value="">בחר</option><option>כן</option><option>לא — צריך תיקון</option></select></div>
+<div class="field"><label>האם יש התפתחות / אמצע?</label><select id="checkMiddle"><option value="">בחר</option><option>כן</option><option>לא — צריך תיקון</option></select></div>
+<div class="field"><label>האם יש סיום ברור?</label><select id="checkEnd"><option value="">בחר</option><option>כן</option><option>לא — צריך תיקון</option></select></div>
+<div class="field"><label>האם מתאים ל־6–8 תמונות?</label><select id="checkCount"><option value="">בחר</option><option>כן</option><option>צריך לצמצם</option><option>צריך להרחיב מעט</option></select></div>
+</div>
+
+<div class="field"><label>מה צריך לתקן?</label><textarea id="fixNeed" placeholder="לדוגמה: חסר סיום ברור / המעבר בין סצנה 3 ל־4 לא מובן..."></textarea></div>
+
+<div class="actions">
+<button class="warn" onclick="buildFixPrompt()">צור בקשת תיקון לצ׳אט</button>
+<button onclick="copyField('fixPrompt')">העתק בקשת תיקון</button>
+</div>
+<textarea id="fixPrompt"></textarea>
+<div id="sequenceStatus" class="notice">לאחר הבדיקה תופיע כאן המלצה האם אפשר להתקדם.</div>
+</section>
+
+<section id="step5" class="step">
+<h2>שלב 5 — בחירת שפה חזותית אחידה</h2>
+<p class="help">התפריטים דו־לשוניים: המורה מבין בעברית, והמערכת משתמשת באנגלית המתאימה לפרומפטים.</p>
+
+<div class="grid">
+<div class="field"><label>סגנון תמונה</label><select id="visualStyle">
+<option value="">בחר</option><option value="Realistic cinematic">ריאליסטי קולנועי / Realistic cinematic</option><option value="Documentary realistic">תיעודי ריאליסטי / Documentary realistic</option><option value="Soft cinematic realism">ריאליזם קולנועי רך / Soft cinematic realism</option><option value="Retro cinematic">קולנועי רטרו / Retro cinematic</option><option value="Stylized but believable">מסוגנן אבל אמין / Stylized but believable</option><option value="Graphic novel inspired with realistic lighting">בהשראת רומן גרפי עם תאורה ריאליסטית / Graphic novel inspired</option>
+</select></div>
+
+<div class="field"><label>צבעוניות</label><select id="colorStyle">
+<option value="">בחר</option><option value="Natural colors">צבעים טבעיים / Natural colors</option><option value="Dramatic cinematic color grading">דירוג צבע קולנועי דרמטי / Dramatic cinematic grading</option><option value="Warm soft tones">גוונים חמים ורכים / Warm soft tones</option><option value="Cold blue-gray tones">גוונים קרים כחול־אפור / Cold blue-gray tones</option><option value="Muted documentary colors">צבעוניות תיעודית מאופקת / Muted documentary colors</option><option value="High contrast cinematic lighting">קונטרסט קולנועי גבוה / High contrast lighting</option>
+</select></div>
+
+<div class="field"><label>מצלמה בסיסית</label><select id="camera">
+<option value="">בחר</option><option value="Eye level, wide shot">גובה עיניים, צילום רחב / Eye level, wide shot</option><option value="Eye level, medium shot">גובה עיניים, צילום בינוני / Eye level, medium shot</option><option value="Low angle, cinematic wide shot">זווית נמוכה, צילום רחב קולנועי / Low angle</option><option value="Bird's eye view, wide shot">מבט מלמעלה, צילום רחב / Bird's eye view</option><option value="Close-up for emotional emphasis">קלוז־אפ רגשי / Close-up</option><option value="Over-the-shoulder perspective">מבט מעבר לכתף / Over-the-shoulder</option>
+</select></div>
+
+<div class="field"><label>אווירה</label><select id="mood">
+<option value="">בחר</option><option value="quiet and emotional">שקטה ורגשית / quiet and emotional</option><option value="tense and mysterious">מתוחה ומסתורית / tense and mysterious</option><option value="hopeful and inspiring">מלאת תקווה והשראה / hopeful and inspiring</option><option value="dramatic and atmospheric">דרמטית ואטמוספרית / dramatic and atmospheric</option><option value="curious and investigative">סקרנית וחקרנית / curious and investigative</option><option value="calm educational mood">רגועה וחינוכית / calm educational mood</option>
+</select></div>
+</div>
+
+<div class="actions"><button class="primary" onclick="buildStyleBlock()">צור בלוק סגנון אחיד</button></div>
+<textarea id="styleBlock"></textarea>
+</section>
+
+<section id="step6" class="step">
+<h2>שלב 6 — יצירת פרומפטים באנגלית לתמונות</h2>
+<div class="notice warning">בשלב זה עובדים עם טקסט בלבד. לא יוצרים תמונות כאן. המטרה: לקבל 6–8 פרומפטים מסודרים לפי סדר הסיפור.</div>
+
+<div class="notice">
+<strong>סדר העבודה בשלב 6:</strong><br>
+1. לוחצים על “צור פנייה לצ׳אט לפרומפטים בלבד”.<br>
+2. מעתיקים לצ׳אט ומבקשים ממנו להחזיר פרומפטים ממוספרים בלבד.<br>
+3. מדביקים כאן את הפרומפטים הסופיים לפי הסדר.<br>
+4. לוחצים “זהה וסדר פרומפטים לפי מספרים” — פעולה חצי־אוטומטית: המערכת מפצלת ומציגה כרטיס לכל פרומפט, אבל אינה שולחת אותו אוטומטית לכלי חיצוני.<br>
+5. מעתיקים כל פרומפט בנפרד לפי הסדר ומדביקים בכלי יצירת התמונות.
+</div>
+
+<div class="actions">
+<button class="primary" onclick="buildImagePromptsRequest()">צור פנייה לצ׳אט לפרומפטים בלבד</button>
+<button onclick="copyField('imagePromptsRequest')">העתק לצ׳אט</button>
+</div>
+<textarea id="imagePromptsRequest"></textarea>
+
+<div class="field"><label>הדבק כאן את הפרומפטים הסופיים באנגלית</label><textarea id="finalPrompts" oninput="splitPrompts()"></textarea></div>
+
+<div class="actions">
+<button class="good" onclick="splitPrompts()">זהה וסדר פרומפטים לפי מספרים</button>
+<button class="warn" onclick="checkPromptOnly()">בדוק שהתוצר הוא פרומפטים בלבד</button>
+<button class="good" onclick="copyAllPrompts()">העתק את כל הפרומפטים לפי הסדר</button>
+<button onclick="downloadPromptsFile()">הורד קובץ פרומפטים TXT</button>
+</div>
+
+<div id="promptCheck" class="output">בדיקת פרומפטים תופיע כאן.</div>
+<h3>כרטיסי פרומפטים להעתקה לפי סדר יצירת התמונות</h3>
+<div id="promptCards"></div>
+</section>
+
+<section id="step7" class="step">
+<h2>שלב 7 — סטוריבורד תמונות וסיום חלק א׳</h2>
+<p class="help">לאחר יצירת התמונות בכלי Text-to-Image והורדתן למחשב, מעלים כאן כל תמונה לפי הסדר. כך מתקבלת תמונת רצף של הסיפור לפני המעבר לחלק ב׳.</p>
+
+<div class="storyboardGrid" id="imageBoard"></div>
+
+<div class="notice">
+<strong>סיום חלק א׳:</strong> כאן מסתיים מערך יצירת רצף התמונות. חלק ב׳ — הפיכת כל תמונה לווידאו באמצעות Image-to-Video — יתבצע במערך חדש ונפרד.
+</div>
+
+<div class="actions">
+<button class="good" onclick="buildSummary()">צור מסמך מסכם</button>
+<button onclick="copyField('summary')">העתק מסמך מסכם</button>
+</div>
+<textarea id="summary" class="summaryBox"></textarea>
+</section>
+
+<div class="actions">
+<button onclick="prev()">חזור</button>
+<button class="primary" onclick="next()">הבא</button>
+</div>
+
+</div>
+</main>
+</div>
+
+<footer>
+<strong>מרעיון לסרטון | Visual Story AI Model</strong><br>
+מודל חינוכי לפיתוח סיפור חזותי מבוסס בינה מלאכותית<br>
+פותח במיוחד להשתלמות מורים ליישומי גרפיקה במגמת תקשוב — “מרעיון לסרטון”<br>
+© כל הזכויות על פיתוח המודל שמורות<br>
+<strong>יקותיאל (קותי) בלוך | תשפ״ו</strong><br>
+השימוש במערכת מותר למטרות חינוכיות בלבד.<br>
+אין להעתיק, לשכפל או לעשות שימוש מסחרי ללא אישור מפורש.
+</footer>
+
+<script>
+let step=1;
+const titles=["בחירות בסיס","בחירת סיפור","סטוריבורד","בדיקת רצף","שפה חזותית","פרומפטים","סטוריבורד תמונות"];
+const doneFields={
+ 1:["genre","audience","location","character","conflict","message","ideasPrompt"],
+ 2:["threeStories","chosenIndex","reason","chosenStory"],
+ 3:["storyboardPrompt","storyboard"],
+ 4:["checkStart","checkMiddle","checkEnd","checkCount"],
+ 5:["visualStyle","colorStyle","camera","mood","styleBlock"],
+ 6:["imagePromptsRequest","finalPrompts"],
+ 7:["summary"]
+};
+function el(id){return document.getElementById(id)}
+function v(id){return el(id)?el(id).value.trim():""}
+function setv(id,text){el(id).value=text; updateAll()}
+function stepDone(n){return (doneFields[n]||[]).every(id=>v(id))}
+function show(){
+ document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+ el('step'+step).classList.add('active');
+ updateAll();
+}
+function buildNav(){
+ let html="";
+ for(let i=1;i<=7;i++){
+   html += `<button class="stepBtn ${i===step?'active':''} ${stepDone(i)?'done':''}" onclick="step=${i};show()">${i}. ${titles[i-1]}</button>`;
+ }
+ el('nav').innerHTML=html;
+ let done=0; for(let i=1;i<=7;i++) if(stepDone(i)) done++;
+ el('bar').style.width=(done/7*100)+"%";
+ el('progressText').innerText=`הושלמו ${done} מתוך 7 שלבים`;
+}
+function next(){ if(step<7){step++;show()} }
+function prev(){ if(step>1){step--;show()} }
+
+function updateChoiceSummary(){
+ const parts=[v('genre'),v('audience'),v('location'),v('character'),v('conflict'),v('message')].filter(Boolean);
+ el('choiceSummary').innerText = parts.length ? "בחרת: " + parts.join(" | ") : "סיכום הבחירות יופיע כאן.";
+}
+function buildIdeasPrompt(){
+ const text=`כתוב בעברית 3 רעיונות שונים לסיפור קצר באורך 60–90 שניות, המיועד להפוך לרצף של 6–8 תמונות.
+
+בחירות:
+ז'אנר: ${v('genre')}
+קהל יעד: ${v('audience')}
+מקום התרחשות: ${v('location')}
+דמות מרכזית: ${v('character')}
+קונפליקט: ${v('conflict')}
+מסר מרכזי: ${v('message')}
+
+הנחיות:
+- כל רעיון יהיה קצר, ברור וחזותי.
+- לכל רעיון תהיה התחלה, התפתחות וסיום.
+- כל רעיון יתאים לפירוק ל-6 עד 8 תמונות.
+- אל תכתוב תסריט ארוך.
+- אחרי כל רעיון כתוב במשפט אחד למה הוא מתאים לסרטון קצר.`;
+ setv('ideasPrompt',text);
+}
+function buildStoryboardPrompt(){
+ const text=`פרק את הסיפור הבא לסטוריבורד של 6–8 סצנות כרונולוגיות.
+
+הסיפור:
+${v('chosenStory')}
+
+לכל סצנה כתוב:
+1. מה רואים בתמונה
+2. מה קורה
+3. רגש או אווירה
+4. סוג צילום פשוט
+
+דרישות:
+- כתוב בעברית פשוטה וברורה.
+- שמור על התחלה, התפתחות וסיום.
+- אל תוסיף אירועים חדשים שלא קיימים בסיפור.
+- הקפד שכל סצנה תוכל להפוך לתמונה אחת.`;
+ setv('storyboardPrompt',text);
+}
+function buildStoryboardImprovePrompt(){
+ const text=`שפר את הסטוריבורד הבא בלי להחליף את הסיפור.
+
+סטוריבורד קיים:
+${v('storyboard')}
+
+בצע:
+- חזק רצף כרונולוגי.
+- ודא שיש התחלה, אמצע וסיום.
+- צמצם או הרחב ל-6–8 סצנות.
+- שמור על בהירות למורים ולתלמידים מתחילים.
+- אל תוסיף עלילת משנה חדשה.`;
+ setv('storyboardImprovePrompt',text);
+}
+function buildFixPrompt(){
+ const text=`תקן את הסטוריבורד הבא לפי בעיית הרצף שזוהתה.
+
+סטוריבורד:
+${v('storyboard')}
+
+מצב בדיקה:
+פתיחה: ${v('checkStart')}
+התפתחות: ${v('checkMiddle')}
+סיום: ${v('checkEnd')}
+התאמה ל-6–8 תמונות: ${v('checkCount')}
+
+מה צריך לתקן:
+${v('fixNeed')}
+
+הנחיות לתיקון:
+- צור גרסה מתוקנת של הסטוריבורד בלבד.
+- ודא שיש התחלה ברורה, התפתחות הגיונית וסיום ברור.
+- שמור על 6–8 סצנות.
+- אל תוסיף אירועים מיותרים או מסובכים.`;
+ setv('fixPrompt',text);
+ checkSequenceStatus();
+}
+function checkSequenceStatus(){
+ const bad=[v('checkStart'),v('checkMiddle'),v('checkEnd')].some(x=>x.includes('לא'));
+ if(bad || v('checkCount')==='צריך לצמצם' || v('checkCount')==='צריך להרחיב מעט'){
+   el('sequenceStatus').className='notice warning';
+   el('sequenceStatus').innerText='נדרש תיקון לפני המשך לשלב הסגנון והפרומפטים. השתמש בכפתור יצירת בקשת תיקון לצ׳אט.';
+ }else if(v('checkStart')&&v('checkMiddle')&&v('checkEnd')&&v('checkCount')){
+   el('sequenceStatus').className='notice';
+   el('sequenceStatus').innerText='הרצף נראה תקין. אפשר להתקדם לשלב בחירת השפה החזותית.';
+ }
+}
+function buildStyleBlock(){
+ const text=`Global visual style for all images:
+${v('visualStyle')}, ${v('colorStyle')}, ${v('camera')}, ${v('mood')}.
+Maintain consistent character appearance, coherent location continuity, readable composition, clear spatial depth, and the same cinematic atmosphere across all images.`;
+ setv('styleBlock',text);
+}
+function buildImagePromptsRequest(){
+ const text=`Create 6–8 English prompts for image generation.
+
+IMPORTANT:
+- Do NOT generate images.
+- Do NOT create visual files.
+- Do NOT describe finished results.
+- Output ONLY numbered text prompts.
+- Stay in the writing stage only.
+
+Use this Hebrew storyboard:
+${v('storyboard')}
+
+Use this global visual style in every prompt:
+${v('styleBlock')}
+
+Each prompt must:
+- Be written in English.
+- Be one clear paragraph.
+- Describe only one scene.
+- Include subject, environment, action, lighting, mood, and camera perspective.
+- Keep the same character, location logic, color style, and atmosphere.
+- Follow the exact scene order.
+- Avoid adding new story events.
+
+Return only:
+1. [Prompt]
+2. [Prompt]
+3. [Prompt]
+...`;
+ setv('imagePromptsRequest',text);
+}
+function parsePrompts(text){
+ let parts = text.split(/\n\s*(?=\d+[\.\)]\s+)/).map(x=>x.trim()).filter(Boolean);
+ if(parts.length<2){
+   parts = text.split(/\n{2,}/).map(x=>x.trim()).filter(Boolean);
+ }
+ return parts.slice(0,8);
+}
+function splitPrompts(){
+ const parts=parsePrompts(v('finalPrompts'));
+ let html="";
+ if(!parts.length){el('promptCards').innerHTML=""; return;}
+ parts.forEach((p,i)=>{
+   html += `<div class="promptCard">
+   <h4>פרומפט ${i+1} — ${sceneTitle(i+1)}</h4>
+   <div class="help">פעולה: העתק את הפרומפט הזה והדבק אותו בכלי יצירת התמונות. לאחר יצירת התמונה, שמור אותה בשם scene_${String(i+1).padStart(2,'0')} והעלה אותה בשלב 7.</div>
+   <div class="promptText" id="promptCardText${i+1}">${escapeHtml(p)}</div>
+   <button class="primary" onclick="copyCard(${i+1})">העתק פרומפט ${i+1}</button>
+   </div>`;
+ });
+ el('promptCards').innerHTML=html;
+}
+function sceneTitle(i){
+ const names=["פתיחה","התפתחות ראשונה","העמקת הקונפליקט","נקודת מפנה","תגובה / פעולה","שיא רגשי","פתרון","סיום חזותי"];
+ return names[i-1] || "סצנה";
+}
+function checkPromptOnly(){
+ const text=v('finalPrompts'); let warnings=[];
+ if(!text){el('promptCheck').innerText='עדיין לא הודבקו פרומפטים.';return;}
+ const count=parsePrompts(text).length;
+ if(count<6) warnings.push('זוהו פחות מ-6 פרומפטים מסודרים.');
+ if(/generated image|here is the image|download|visual file|created image/i.test(text)) warnings.push('יש סימנים שהתוצר מתאר תמונה שנוצרה, ולא פרומפט טקסטואלי בלבד.');
+ if(text.length<500) warnings.push('הפרומפטים קצרים יחסית; ודא שכל אחד כולל דמות, סביבה, פעולה, תאורה ומצלמה.');
+ if(warnings.length){
+   el('promptCheck').className='output error';
+   el('promptCheck').innerText='דורש בדיקה:\n- '+warnings.join('\n- ');
+ }else{
+   el('promptCheck').className='output';
+   el('promptCheck').innerText='תקין: התוצר נראה כרשימת פרומפטים טקסטואליים בלבד, מוכנה ליצירת תמונות לפי הסדר.';
+ }
+ splitPrompts();
+}
+async function copyAllPrompts(){
+ const text=v('finalPrompts');
+ if(!text){alert('אין פרומפטים להעתקה');return;}
+ try{await navigator.clipboard.writeText(text);alert('כל הפרומפטים הועתקו לפי הסדר');return;}catch(e){}
+ alert('הדפדפן חסם העתקה אוטומטית. סמן ידנית והעתק.');
+}
+function downloadPromptsFile(){
+ const text=v('finalPrompts');
+ if(!text){alert('אין פרומפטים להורדה');return;}
+ const blob=new Blob([text],{type:'text/plain;charset=utf-8'});
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);
+ a.download='story_image_prompts_ordered.txt';
+ document.body.appendChild(a);
+ a.click();
+ document.body.removeChild(a);
+ URL.revokeObjectURL(a.href);
+}
+function buildImageBoard(){
+ let html="";
+ for(let i=1;i<=8;i++){
+   html += `<div class="imgCard">
+   <h4>תמונה ${i} — ${sceneTitle(i)}</h4>
+   <div class="help">העלה כאן את התמונה שנוצרה מפרומפט ${i}. מומלץ לשמור בשם: scene_${String(i).padStart(2,'0')}</div>
+   <div class="imgPreview" id="preview${i}">חלון העלאת תמונה ${i}<br>לחץ על בחירת קובץ מתחת</div>
+   <input type="file" accept="image/*" onchange="previewImage(event,${i})">
+   <textarea id="imageNote${i}" placeholder="הערה קצרה על התאמה לסצנה / תיקון נדרש"></textarea>
+   </div>`;
+ }
+ el('imageBoard').innerHTML=html;
+}
+function previewImage(ev,i){
+ const file=ev.target.files[0]; if(!file) return;
+ const reader=new FileReader();
+ reader.onload=e=>{ el('preview'+i).innerHTML=`<img src="${e.target.result}" alt="image ${i}">`; };
+ reader.readAsDataURL(file);
+}
+function buildSummary(){
+ const text=`מסמך מסכם — חלק א׳: מרעיון לסיפור מבוסס תמונות
+
+1. בחירות בסיס
+ז׳אנר: ${v('genre')}
+קהל יעד: ${v('audience')}
+מקום: ${v('location')}
+דמות: ${v('character')}
+קונפליקט: ${v('conflict')}
+מסר: ${v('message')}
+
+2. בחירת סיפור
+נבחר: ${v('chosenIndex')}
+סיבת בחירה: ${v('reason')}
+הערה חופשית: ${v('reasonFree')}
+
+הסיפור הנבחר:
+${v('chosenStory')}
+
+3. סטוריבורד:
+${v('storyboard')}
+
+4. בדיקת רצף
+פתיחה: ${v('checkStart')}
+התפתחות: ${v('checkMiddle')}
+סיום: ${v('checkEnd')}
+התאמה ל-6–8 תמונות: ${v('checkCount')}
+תיקון נדרש: ${v('fixNeed')}
+
+5. שפה חזותית:
+${v('styleBlock')}
+
+6. פרומפטים סופיים באנגלית:
+${v('finalPrompts')}
+
+7. סטוריבורד תמונות:
+התמונות נשמרות בתיקיית העבודה לפי סדר 1–8.
+כאן מסתיים חלק א׳. חלק ב׳ — Image to Video — יתבצע במערך חדש ונפרד.
+
+זכויות:
+כל הזכויות על פיתוח המודל שמורות ליקותיאל (קותי) בלוך | תשפ״ו.`;
+ setv('summary',text);
+}
+async function copyField(id){
+ const text=v(id); if(!text){alert('אין תוכן להעתקה');return;}
+ try{await navigator.clipboard.writeText(text);alert('הועתק');return;}catch(e){}
+ const t=el(id); t.focus(); t.select(); document.execCommand('copy'); alert('הועתק');
+}
+async function copyCard(i){
+ const text=el('promptCardText'+i).innerText;
+ try{await navigator.clipboard.writeText(text);alert('פרומפט '+i+' הועתק');return;}catch(e){}
+ alert('סמן ידנית והעתק.');
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+function saveLocal(){
+ const data={step};
+ document.querySelectorAll('textarea,select,input[type="text"]').forEach(x=>data[x.id]=x.value);
+ localStorage.setItem('visualStoryAIWorkFile',JSON.stringify(data));
+ alert('נשמר בדפדפן');
+}
+function loadLocal(){
+ const raw=localStorage.getItem('visualStoryAIWorkFile'); if(!raw){alert('אין שמירה');return;}
+ const data=JSON.parse(raw);
+ Object.keys(data).forEach(id=>{if(el(id)) el(id).value=data[id]});
+ step=data.step||1; show(); splitPrompts(); alert('נטען');
+}
+function resetAll(){
+ if(!confirm('למחוק את כל העבודה?')) return;
+ document.querySelectorAll('textarea,select').forEach(x=>x.value='');
+ step=1; show(); splitPrompts(); buildImageBoard();
+}
+function updateAll(){
+ updateChoiceSummary();
+ checkSequenceStatus();
+ buildNav();
+}
+document.addEventListener('input', updateAll);
+document.addEventListener('change', updateAll);
+buildImageBoard();
+show();
+</script>
+</body>
+</html>
